@@ -1,6 +1,6 @@
 package com.example.demo.dto;
 
-public record StudentRes
+public record StudentResDTO
         (
      Long id,
      String name,

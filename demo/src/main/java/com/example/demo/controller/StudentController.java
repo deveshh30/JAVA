@@ -1,7 +1,9 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.StudentReq;
-import com.example.demo.dto.StudentRes;
+import com.example.demo.dto.StudentReqDTO;
+import com.example.demo.dto.StudentResDTO;
+import com.example.demo.dto.StudentUpdateReq;
+import com.example.demo.dto.StudentUpdateRes;
 import com.example.demo.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -22,23 +24,28 @@ public class StudentController {
 
 
     @PostMapping
-    public ResponseEntity<StudentRes> create(@Valid @RequestBody StudentReq req) {
+    public ResponseEntity<StudentResDTO> create(@Valid @RequestBody StudentReqDTO req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(req));
     }
 
     @GetMapping
-    public List<StudentRes> getAll(){
+    public List<StudentResDTO> getAll(){
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public StudentRes getById(@PathVariable Long id){
+    public StudentResDTO getById(@PathVariable Long id){
         return service.getById(id);
     }
 
     @PutMapping("/{id}")
-    public StudentRes update(@PathVariable Long id , @Valid @RequestBody StudentReq req){
+    public StudentUpdateRes update(@PathVariable Long id, @Valid @RequestBody StudentUpdateReq req){
         return service.update(id , req);
+    }
+
+    @PatchMapping("/{id}")
+    public StudentUpdateRes partialUpdate(@PathVariable Long id, @Valid @RequestBody StudentUpdateReq req){
+        return service.update(id, req);
     }
 
     @DeleteMapping("/{id}")
