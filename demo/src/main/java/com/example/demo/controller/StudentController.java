@@ -55,7 +55,7 @@ public class StudentController {
     }
 
     @PatchMapping("/delete-soft")
-    public ResponseEntity<String> deleteStudentSoftly(@RequestParam Long id) {
+    public ResponseEntity<Void> deleteStudentSoftly(@RequestParam Long id) {
         service.deleteStudentSoftly(id);
 
         return ResponseEntity.noContent().build();
