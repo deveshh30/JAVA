@@ -22,11 +22,14 @@ public class StudentService {
     }
 
     public CreateStudentResDTO create(CreateStudentReqDTO req) {
+        if (repo.existsByEmail(req.email())) {
+            throw new DuplicateResourceException(
+                    "Student with email " + req.email() + " already exists."
+            );
+        }
+
         Student s = new Student();
 
-        if(emailExists(s)){
-            throw new DuplicateResourceException("Student with email " + s.getEmail() + " already exists.");
-        }
         s.setName(req.name());
         s.setEmail(req.email());
         s.setAge(req.age());
@@ -44,17 +47,32 @@ public class StudentService {
     }
 
     public StudentUpdateRes update(Long id, StudentUpdateReq req) {
+
         Student s = repo.findByIdAndDeletedIsFalse(id)
-                .orElseThrow(() -> new RuntimeException("Student not found: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Student not found: " + id));
+
+        if (req.email() != null &&
+                !req.email().equals(s.getEmail()) &&
+                repo.existsByEmail(req.email())) {
+
+            throw new DuplicateResourceException(
+                    "Student with email " + req.email() + " already exists."
+            );
+        }
+
         if (req.name() != null) {
             s.setName(req.name());
         }
+
         if (req.email() != null) {
             s.setEmail(req.email());
         }
+
         if (req.age() != null) {
             s.setAge(req.age());
         }
+
         return toUpdateRes(repo.save(s));
     }
 
