@@ -1,13 +1,13 @@
 package com.example.demo.service;
 
+import com.example.demo.Exception.DuplicateResourceException;
 import com.example.demo.Exception.ResourceNotFoundException;
-import com.example.demo.dto.StudentReqDTO;
-import com.example.demo.dto.StudentResDTO;
+import com.example.demo.dto.CreateStudentReqDTO;
+import com.example.demo.dto.CreateStudentResDTO;
 import com.example.demo.dto.StudentUpdateReq;
 import com.example.demo.dto.StudentUpdateRes;
 import com.example.demo.model.Student;
 import com.example.demo.repository.StudentRepository;
-import org.springframework.boot.context.config.ConfigDataResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,32 +15,36 @@ import java.util.List;
 @Service
 public class StudentService {
 
-    private final StudentRepository repo;
+    private StudentRepository repo;
 
     public StudentService(StudentRepository repo) {
         this.repo = repo;
     }
 
-    public StudentResDTO create(StudentReqDTO req) {
+    public CreateStudentResDTO create(CreateStudentReqDTO req) {
         Student s = new Student();
+
+        if(emailExists(s)){
+            throw new DuplicateResourceException("Student with email " + s.getEmail() + " already exists.");
+        }
         s.setName(req.name());
         s.setEmail(req.email());
         s.setAge(req.age());
+
         return toRes(repo.save(s));
     }
 
-    public List<StudentResDTO> getAll() {
-        return repo.findAll().stream().map(this::toRes).toList();
+    public List<CreateStudentResDTO> getAll() {
+        return repo.findByDeletedIsFalse().stream().map(this::toRes).toList();
     }
-
-    public StudentResDTO getById(Long id) {
-        Student s = repo.findById(id)
+    public CreateStudentResDTO getById(Long id) {
+        Student s = repo.findByIdAndDeletedIsFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Student not found: " + id));
         return toRes(s);
     }
 
     public StudentUpdateRes update(Long id, StudentUpdateReq req) {
-        Student s = repo.findById(id)
+        Student s = repo.findByIdAndDeletedIsFalse(id)
                 .orElseThrow(() -> new RuntimeException("Student not found: " + id));
         if (req.name() != null) {
             s.setName(req.name());
@@ -58,12 +62,23 @@ public class StudentService {
         repo.deleteById(id);
     }
 
-    private StudentResDTO toRes(Student s) {
+    public void deleteStudentSoftly(Long id){
+        Student studentToBeDeleted = repo.findByIdAndDeletedIsFalse(id).orElseThrow(() -> new ResourceNotFoundException("Student with id "+ id + " not found"));
 
-        return new StudentResDTO(s.getId(), s.getName(), s.getEmail(), s.getAge());
+        studentToBeDeleted.setDeleted(true);
+        repo.save(studentToBeDeleted);
+    }
+
+    private CreateStudentResDTO toRes(Student s) {
+
+        return new CreateStudentResDTO(s.getId(), s.getName(), s.getEmail(), s.getAge());
     }
 
     private StudentUpdateRes toUpdateRes(Student s) {
         return new StudentUpdateRes(s.getId(), s.getName(), s.getEmail(), s.getAge());
+    }
+
+    private boolean emailExists(Student s) {
+        return repo.existsByEmail(s.getEmail());
     }
 }
