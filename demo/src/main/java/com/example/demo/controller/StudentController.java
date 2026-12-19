@@ -61,4 +61,12 @@ public class StudentController {
         return ResponseEntity.noContent().build();
     }
 
+    @PutMapping("/{id}/restore")
+    public ResponseEntity<Void> restore(@PathVariable Long id) {
+
+        service.restore(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }

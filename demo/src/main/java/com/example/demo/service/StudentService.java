@@ -87,6 +87,16 @@ public class StudentService {
         repo.save(studentToBeDeleted);
     }
 
+    public void restore(Long id){
+        int rowUpdate = repo.restoreByID(id);
+
+        if (rowUpdate == 0 ){
+          throw new ResourceNotFoundException(
+                  "Student not found with id : " + id
+          );
+        }
+    }
+
     private CreateStudentResDTO toRes(Student s) {
 
         return new CreateStudentResDTO(s.getId(), s.getName(), s.getEmail(), s.getAge());
