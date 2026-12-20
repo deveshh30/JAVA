@@ -2,10 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.Exception.DuplicateResourceException;
 import com.example.demo.Exception.ResourceNotFoundException;
-import com.example.demo.dto.CreateStudentReqDTO;
-import com.example.demo.dto.CreateStudentResDTO;
-import com.example.demo.dto.StudentUpdateReq;
-import com.example.demo.dto.StudentUpdateRes;
+import com.example.demo.dto.*;
 import com.example.demo.model.Student;
 import com.example.demo.repository.StudentRepository;
 import org.springframework.stereotype.Service;
@@ -87,7 +84,7 @@ public class StudentService {
         repo.save(studentToBeDeleted);
     }
 
-    public void restore(Long id){
+    public RestoreStudentResDTO restore(Long id){
         int rowUpdate = repo.restoreByID(id);
 
         if (rowUpdate == 0 ){
@@ -95,6 +92,17 @@ public class StudentService {
                   "Student not found with id : " + id
           );
         }
+
+        Student student = repo.findByIdAndDeletedIsFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Student not found with id: " + id
+                ));
+
+        return new RestoreStudentResDTO(
+                student.getId(),
+                student.getName(),
+                "Student restored successfully"
+        );
     }
 
     private CreateStudentResDTO toRes(Student s) {

@@ -1,9 +1,6 @@
 package com.example.demo.controller;
 
-import com.example.demo.dto.CreateStudentReqDTO;
-import com.example.demo.dto.CreateStudentResDTO;
-import com.example.demo.dto.StudentUpdateReq;
-import com.example.demo.dto.StudentUpdateRes;
+import com.example.demo.dto.*;
 import com.example.demo.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -62,11 +59,11 @@ public class StudentController {
     }
 
     @PutMapping("/{id}/restore")
-    public ResponseEntity<Void> restore(@PathVariable Long id) {
+    public ResponseEntity<RestoreStudentResDTO> restore(@PathVariable Long id) {
 
-        service.restore(id);
+        RestoreStudentResDTO res = service.restore(id);
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(res);
     }
 
 }
