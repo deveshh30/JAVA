@@ -38,4 +38,5 @@ public class TimingInterceptor implements HandlerInterceptor {
         log.info("Interceptor <- took {} ms (status {})",
                 System.currentTimeMillis() - start, res.getStatus());
     }
+
 }
